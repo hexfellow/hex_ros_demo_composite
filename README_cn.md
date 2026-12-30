@@ -1,4 +1,4 @@
-# hex_ros_demo_composite — 底盘与双臂全身阻抗组合启动包
+# hex_ros_demo_composite
 
 **中文** | [English](README.md)
 
@@ -33,8 +33,9 @@
 ```shell
 ros2 launch hex_ros_demo_composite real_whole_body_impedance.launch.py \
     chassis_robot_host:=192.168.1.100 chassis_robot_port:=8439 \
-    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_type:=firefly left_robot_grip_type:=empty \
-    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_type:=firefly right_robot_grip_type:=empty \
+    robot_type:=firefly_y6_h2_40 \
+    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_grip_type:=empty \
+    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_grip_type:=empty \
     use_cmd:=true rviz:=true
 ```
 
@@ -43,8 +44,9 @@ ros2 launch hex_ros_demo_composite real_whole_body_impedance.launch.py \
 ```shell
 roslaunch hex_ros_demo_composite real_whole_body_impedance.launch \
     chassis_robot_host:=192.168.1.100 chassis_robot_port:=8439 \
-    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_type:=firefly left_robot_grip_type:=empty \
-    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_type:=firefly right_robot_grip_type:=empty
+    robot_type:=firefly_y6_h2_40 \
+    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_grip_type:=empty \
+    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_grip_type:=empty
 ```
 
 ## 安装
@@ -58,12 +60,11 @@ roslaunch hex_ros_demo_composite real_whole_body_impedance.launch \
 ### 1. 安装组合启动所需 Python 依赖
 
 ```shell
-pip3 install \
-    'hex-util-msg>=0.1.0' \
-    'hex-util-ros>=0.1.0' \
-    'hex-util-runtime>=0.1.0' \
-    'hex-driver-robot>=0.1.0' \
-    evdev
+pip3 install 'hex-util-msg>=0.1.0a4'
+pip3 install 'hex-util-ros>=0.0.1a6'
+pip3 install 'hex-util-runtime>=0.0.1a15'
+pip3 install 'hex-driver-robot>=0.1.1a4'
+pip3 install evdev
 ```
 
 ### 2. 创建并进入工作空间
@@ -85,6 +86,7 @@ git clone https://github.com/hexfellow/hex_ros_robot_chassis.git
 git clone https://github.com/hexfellow/hex_ros_teleop_joystick.git
 git clone https://github.com/hexfellow/hex_ros_teleop_keyboard.git
 git clone https://github.com/hexfellow/hex_ros_urdf_archer_y6.git
+git clone https://github.com/hexfellow/hex_ros_urdf_firefly_y6_h2_40.git
 git clone https://github.com/hexfellow/hex_ros_urdf_maver_x4.git
 ```
 
@@ -115,7 +117,7 @@ source devel/setup.bash
 - Maver X4 底盘驱动、底盘阻抗控制节点和底盘手柄输入；
 - `left` 与 `right` 命名空间下的机械臂驱动和阻抗控制节点；
 - 一个共享键盘节点，发布 `/teleop_keyboard_state`；
-- 可选的 RViz。左右机械臂可分别通过 `left_robot_type` 和 `right_robot_type` 选择 Archer Y6 或 Firefly Y6。
+- 可选的 RViz。两臂同型，由 `robot_type` 统一选择（它同时决定动力学模型使用的 URDF 包）；主机、端口、夹爪参数仍左右分开。
 
 按一次 **`q`** 会同时触发底盘、左臂和右臂阻抗节点的退出与稳定流程；请保持整个运动区域畅通，直到三者完成。
 
@@ -146,16 +148,15 @@ source devel/setup.bash
 |------|------|
 | `chassis_robot_host` | 底盘控制器 IP 地址 |
 | `chassis_robot_port` | 底盘控制器端口 |
-| `left_robot_type` | 左臂类型：`archer` 或 `firefly` |
+| `robot_type` | 双臂类型：`archer_y6`、`firefly_y6` 或 `firefly_y6_h2_40`；同时决定 URDF 包 |
 | `left_robot_host` | 左臂控制器 IP 地址 |
 | `left_robot_port` | 左臂控制器端口 |
 | `left_robot_grip_type` | `gp100`、`gp80`、`gr100` 或 `empty` |
-| `right_robot_type` | 右臂类型：`archer` 或 `firefly` |
 | `right_robot_host` | 右臂控制器 IP 地址 |
 | `right_robot_port` | 右臂控制器端口 |
 | `right_robot_grip_type` | `gp100`、`gp80`、`gr100` 或 `empty` |
 | `use_cmd` | 是否启用手柄命令输入；ROS 1 固定为 `true` |
-| `rviz` | 是否启动 RViz；仅 ROS 2 顶层 launch 提供该参数 |
+| `rviz` | 是否启动 RViz；ROS 1 和 ROS 2 顶层 launch 都提供该参数 |
 
 ## 项目结构
 

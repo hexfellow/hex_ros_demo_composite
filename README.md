@@ -1,4 +1,4 @@
-# hex_ros_demo_composite — Chassis and Dual-Arm Whole-Body Impedance Launcher
+# hex_ros_demo_composite
 
 [中文](README_cn.md) | **English**
 
@@ -33,8 +33,9 @@ This package supports **ROS 2 Humble** and is compatible with **ROS 1 Noetic**.
 ```shell
 ros2 launch hex_ros_demo_composite real_whole_body_impedance.launch.py \
     chassis_robot_host:=192.168.1.100 chassis_robot_port:=8439 \
-    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_type:=firefly left_robot_grip_type:=empty \
-    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_type:=firefly right_robot_grip_type:=empty \
+    robot_type:=firefly_y6_h2_40 \
+    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_grip_type:=empty \
+    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_grip_type:=empty \
     use_cmd:=true rviz:=true
 ```
 
@@ -43,8 +44,9 @@ ros2 launch hex_ros_demo_composite real_whole_body_impedance.launch.py \
 ```shell
 roslaunch hex_ros_demo_composite real_whole_body_impedance.launch \
     chassis_robot_host:=192.168.1.100 chassis_robot_port:=8439 \
-    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_type:=firefly left_robot_grip_type:=empty \
-    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_type:=firefly right_robot_grip_type:=empty
+    robot_type:=firefly_y6_h2_40 \
+    left_robot_host:=192.168.1.100 left_robot_port:=8439 left_robot_grip_type:=empty \
+    right_robot_host:=192.168.1.100 right_robot_port:=9439 right_robot_grip_type:=empty
 ```
 
 ## Installation
@@ -58,12 +60,11 @@ roslaunch hex_ros_demo_composite real_whole_body_impedance.launch \
 ### 1. Install Python Dependencies for the Launch Stack
 
 ```shell
-pip3 install \
-    'hex-util-msg>=0.1.0' \
-    'hex-util-ros>=0.1.0' \
-    'hex-util-runtime>=0.1.0' \
-    'hex-driver-robot>=0.1.0' \
-    evdev
+pip3 install 'hex-util-msg>=0.1.0a4'
+pip3 install 'hex-util-ros>=0.0.1a6'
+pip3 install 'hex-util-runtime>=0.0.1a15'
+pip3 install 'hex-driver-robot>=0.1.1a4'
+pip3 install evdev
 ```
 
 ### 2. Create and Enter the Workspace
@@ -85,6 +86,7 @@ git clone https://github.com/hexfellow/hex_ros_robot_chassis.git
 git clone https://github.com/hexfellow/hex_ros_teleop_joystick.git
 git clone https://github.com/hexfellow/hex_ros_teleop_keyboard.git
 git clone https://github.com/hexfellow/hex_ros_urdf_archer_y6.git
+git clone https://github.com/hexfellow/hex_ros_urdf_firefly_y6_h2_40.git
 git clone https://github.com/hexfellow/hex_ros_urdf_maver_x4.git
 ```
 
@@ -115,7 +117,7 @@ The complete launch starts:
 - the Maver X4 chassis driver, chassis impedance node, and chassis joystick input;
 - arm drivers and impedance nodes in the `left` and `right` namespaces;
 - one shared keyboard node publishing `/teleop_keyboard_state`;
-- optional RViz. Select Archer Y6 or Firefly Y6 independently with `left_robot_type` and `right_robot_type`.
+- optional RViz. Both arms are the same model, selected by `robot_type`, which also selects the URDF package used as the dynamics model; the host, port, and grip arguments stay separate per arm.
 
 Press **`q`** once to trigger the chassis and both arm impedance nodes to exit and settle together. Keep the entire operating area clear until all three have finished.
 
@@ -146,16 +148,15 @@ The exact relative names are defined by the included driver and impedance launch
 |----------|-------------|
 | `chassis_robot_host` | Chassis controller IP address |
 | `chassis_robot_port` | Chassis controller port |
-| `left_robot_type` | Left arm type: `archer` or `firefly` |
+| `robot_type` | Both arms: `archer_y6`, `firefly_y6`, or `firefly_y6_h2_40`; also selects the URDF package |
 | `left_robot_host` | Left arm controller IP address |
 | `left_robot_port` | Left arm controller port |
 | `left_robot_grip_type` | `gp100`, `gp80`, `gr100`, or `empty` |
-| `right_robot_type` | Right arm type: `archer` or `firefly` |
 | `right_robot_host` | Right arm controller IP address |
 | `right_robot_port` | Right arm controller port |
 | `right_robot_grip_type` | `gp100`, `gp80`, `gr100`, or `empty` |
 | `use_cmd` | Enable joystick command input; fixed to `true` in ROS 1 |
-| `rviz` | Start RViz; exposed only by the top-level ROS 2 launch |
+| `rviz` | Start RViz; exposed by the top-level ROS 1 and ROS 2 launches |
 
 ## Project Structure
 

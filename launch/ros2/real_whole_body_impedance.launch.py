@@ -29,21 +29,26 @@ def generate_launch_description():
 
     chassis_host_arg = DeclareLaunchArgument(
         name='chassis_robot_host',
-        default_value='172.18.31.1',
+        default_value='192.168.1.100',
         description='Chassis controller IP address')
     chassis_port_arg = DeclareLaunchArgument(
         name='chassis_robot_port',
         default_value='8439',
         description='Chassis controller WebSocket port')
 
-    left_robot_type_arg = DeclareLaunchArgument(
-        name='left_robot_type',
-        default_value='firefly',
-        choices=['archer', 'firefly'],
-        description='Left robot arm type')
+    # both arms are the same model: selects the drivers and the URDF
+    model_urdf_arg = DeclareLaunchArgument(
+        name='model_urdf',
+        default_value='',
+        description='Dynamics URDF path; empty selects hex_ros_urdf_<robot_type>')
+    robot_type_arg = DeclareLaunchArgument(
+        name='robot_type',
+        default_value='firefly_y6_h2_40',
+        choices=['archer_y6', 'firefly_y6', 'firefly_y6_h2_40'],
+        description='Robot arm type: archer or firefly')
     left_host_arg = DeclareLaunchArgument(
         name='left_robot_host',
-        default_value='172.18.20.80',
+        default_value='192.168.1.100',
         description='Left robot controller IP address')
     left_port_arg = DeclareLaunchArgument(
         name='left_robot_port',
@@ -55,14 +60,9 @@ def generate_launch_description():
         choices=['gp100', 'gp80', 'gr100', 'empty'],
         description='Left robot grip type')
 
-    right_robot_type_arg = DeclareLaunchArgument(
-        name='right_robot_type',
-        default_value='firefly',
-        choices=['archer', 'firefly'],
-        description='Right robot arm type')
     right_host_arg = DeclareLaunchArgument(
         name='right_robot_host',
-        default_value='172.18.20.80',
+        default_value='192.168.1.100',
         description='Right robot controller IP address')
     right_port_arg = DeclareLaunchArgument(
         name='right_robot_port',
@@ -118,13 +118,11 @@ def generate_launch_description():
             PathJoinSubstitution(
                 [keyboard_pkg_path, 'teleop_keyboard.launch.py'])))
 
-    left_robot_file = PythonExpression(
-        ['"', LaunchConfiguration('left_robot_type'), '.launch.py"'])
-    right_robot_file = PythonExpression(
-        ['"', LaunchConfiguration('right_robot_type'), '.launch.py"'])
+    robot_file = PythonExpression(
+        ['"', LaunchConfiguration('robot_type'), '.launch.py"'])
     left_driver_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            PathJoinSubstitution([arm_pkg_path, left_robot_file])),
+            PathJoinSubstitution([arm_pkg_path, robot_file])),
         launch_arguments={
             'robot_host': LaunchConfiguration('left_robot_host'),
             'robot_port': LaunchConfiguration('left_robot_port'),
@@ -134,7 +132,7 @@ def generate_launch_description():
     )
     right_driver_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            PathJoinSubstitution([arm_pkg_path, right_robot_file])),
+            PathJoinSubstitution([arm_pkg_path, robot_file])),
         launch_arguments={
             'robot_host': LaunchConfiguration('right_robot_host'),
             'robot_port': LaunchConfiguration('right_robot_port'),
@@ -148,7 +146,11 @@ def generate_launch_description():
                 arm_impedance_pkg_path,
                 'arm_impedance.launch.py',
             ])),
-        launch_arguments={'use_sim_time': 'false'}.items(),
+        launch_arguments={
+            'use_sim_time': 'false',
+            'robot_type': LaunchConfiguration('robot_type'),
+            'model_urdf': LaunchConfiguration('model_urdf'),
+        }.items(),
     )
     right_impedance_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -156,7 +158,11 @@ def generate_launch_description():
                 arm_impedance_pkg_path,
                 'arm_impedance.launch.py',
             ])),
-        launch_arguments={'use_sim_time': 'false'}.items(),
+        launch_arguments={
+            'use_sim_time': 'false',
+            'robot_type': LaunchConfiguration('robot_type'),
+            'model_urdf': LaunchConfiguration('model_urdf'),
+        }.items(),
     )
 
     chassis_group = GroupAction([
@@ -178,11 +184,11 @@ def generate_launch_description():
     return LaunchDescription([
         chassis_host_arg,
         chassis_port_arg,
-        left_robot_type_arg,
+        robot_type_arg,
+        model_urdf_arg,
         left_host_arg,
         left_port_arg,
         left_grip_arg,
-        right_robot_type_arg,
         right_host_arg,
         right_port_arg,
         right_grip_arg,

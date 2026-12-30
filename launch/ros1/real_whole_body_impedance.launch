@@ -9,14 +9,16 @@
     <!-- robot connection arguments -->
     <arg name="chassis_robot_host" default="192.168.1.100"/>
     <arg name="chassis_robot_port" default="8439"/>
-    <arg name="left_robot_type" default="archer"/>
+    <!-- both arms are the same model: selects the drivers and the URDF -->
+    <arg name="robot_type" default="firefly_y6_h2_40"/>
+    <arg name="model_urdf" default=""/>
     <arg name="left_robot_host" default="192.168.1.100"/>
     <arg name="left_robot_port" default="8439"/>
     <arg name="left_robot_grip_type" default="empty"/>
-    <arg name="right_robot_type" default="archer"/>
-    <arg name="right_robot_host" default="192.168.1.101"/>
-    <arg name="right_robot_port" default="8439"/>
+    <arg name="right_robot_host" default="192.168.1.100"/>
+    <arg name="right_robot_port" default="9439"/>
     <arg name="right_robot_grip_type" default="empty"/>
+    <arg name="rviz" default="true"/>
 
     <!-- shared keyboard input -->
     <include file="$(find hex_ros_teleop_keyboard)/launch/ros1/teleop_keyboard.launch"/>
@@ -32,6 +34,7 @@
         <include file="$(find hex_ros_robot_chassis)/launch/ros1/maver.launch">
             <arg name="robot_host" value="$(arg chassis_robot_host)"/>
             <arg name="robot_port" value="$(arg chassis_robot_port)"/>
+            <arg name="rviz" value="$(arg rviz)"/>
         </include>
         <include file="$(find hex_ros_demo_chassis_impedance)/launch/ros1/chassis_impedance_maver_x4.launch">
             <arg name="use_sim_time" value="false"/>
@@ -40,43 +43,29 @@
 
     <!-- Left real robot driver and impedance -->
     <group ns="left">
-        <group if="$(eval arg('left_robot_type') == 'archer')">
-            <include file="$(find hex_ros_robot_arm)/launch/ros1/archer.launch">
-                <arg name="robot_host" value="$(arg left_robot_host)"/>
-                <arg name="robot_port" value="$(arg left_robot_port)"/>
-                <arg name="robot_grip_type" value="$(arg left_robot_grip_type)"/>
-                <arg name="test" value="false"/>
-            </include>
-        </group>
-        <group unless="$(eval arg('left_robot_type') == 'archer')">
-            <include file="$(find hex_ros_robot_arm)/launch/ros1/firefly.launch">
-                <arg name="robot_host" value="$(arg left_robot_host)"/>
-                <arg name="robot_port" value="$(arg left_robot_port)"/>
-                <arg name="robot_grip_type" value="$(arg left_robot_grip_type)"/>
-                <arg name="test" value="false"/>
-            </include>
-        </group>
-        <include file="$(find hex_ros_demo_arm_impedance)/launch/ros1/arm_impedance.launch"/>
+        <include file="$(eval find('hex_ros_robot_arm') + '/launch/ros1/' + arg('robot_type') + '.launch')">
+            <arg name="robot_host" value="$(arg left_robot_host)"/>
+            <arg name="robot_port" value="$(arg left_robot_port)"/>
+            <arg name="robot_grip_type" value="$(arg left_robot_grip_type)"/>
+            <arg name="test" value="false"/>
+        </include>
+        <include file="$(find hex_ros_demo_arm_impedance)/launch/ros1/arm_impedance.launch">
+            <arg name="robot_type" value="$(arg robot_type)"/>
+            <arg name="model_urdf" value="$(arg model_urdf)"/>
+        </include>
     </group>
 
     <!-- Right real robot driver and impedance -->
     <group ns="right">
-        <group if="$(eval arg('right_robot_type') == 'archer')">
-            <include file="$(find hex_ros_robot_arm)/launch/ros1/archer.launch">
-                <arg name="robot_host" value="$(arg right_robot_host)"/>
-                <arg name="robot_port" value="$(arg right_robot_port)"/>
-                <arg name="robot_grip_type" value="$(arg right_robot_grip_type)"/>
-                <arg name="test" value="false"/>
-            </include>
-        </group>
-        <group unless="$(eval arg('right_robot_type') == 'archer')">
-            <include file="$(find hex_ros_robot_arm)/launch/ros1/firefly.launch">
-                <arg name="robot_host" value="$(arg right_robot_host)"/>
-                <arg name="robot_port" value="$(arg right_robot_port)"/>
-                <arg name="robot_grip_type" value="$(arg right_robot_grip_type)"/>
-                <arg name="test" value="false"/>
-            </include>
-        </group>
-        <include file="$(find hex_ros_demo_arm_impedance)/launch/ros1/arm_impedance.launch"/>
+        <include file="$(eval find('hex_ros_robot_arm') + '/launch/ros1/' + arg('robot_type') + '.launch')">
+            <arg name="robot_host" value="$(arg right_robot_host)"/>
+            <arg name="robot_port" value="$(arg right_robot_port)"/>
+            <arg name="robot_grip_type" value="$(arg right_robot_grip_type)"/>
+            <arg name="test" value="false"/>
+        </include>
+        <include file="$(find hex_ros_demo_arm_impedance)/launch/ros1/arm_impedance.launch">
+            <arg name="robot_type" value="$(arg robot_type)"/>
+            <arg name="model_urdf" value="$(arg model_urdf)"/>
+        </include>
     </group>
 </launch>
